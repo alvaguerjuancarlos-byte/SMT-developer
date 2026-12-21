@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireUser, unauthorized } from '@/lib/api-auth'
+import { firmarPdfs } from '@/lib/pdfStorage'
 
 const SUPABASE_URL = process.env.SUPABASE_URL!
 const SERVICE_KEY  = process.env.SUPABASE_SERVICE_KEY!
@@ -35,5 +36,8 @@ export async function GET(req: NextRequest) {
   }
 
   const data = await res.json()
-  return NextResponse.json(Array.isArray(data) ? data : [])
+  if (!Array.isArray(data)) return NextResponse.json([])
+  // pdf_url guarda la ruta en el bucket privado: se cambia por un enlace firmado de una hora.
+  const firmados = await firmarPdfs(data.map((p: { pdf_url?: string | null }) => p.pdf_url).filter((u): u is string => !!u))
+  return NextResponse.json(data.map((p: { pdf_url?: string | null }) => ('pdf_url' in p ? { ...p, pdf_url: p.pdf_url ? firmados.get(p.pdf_url) ?? null : null } : p)))
 }

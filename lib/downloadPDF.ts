@@ -1,5 +1,20 @@
 import { authedFetch } from '@/lib/apiClient'
 
+/** Tope para subir a Mis Proyectos (Vercel corta el cuerpo en 4.5 MB). */
+const MAX_PDF_BYTES = 4 * 1024 * 1024
+const PASOS_PDF: [number, number][] = [[0.85, 1], [0.7, 1], [0.7, 0.75], [0.6, 0.5]]
+
+function jpeg(canvas: HTMLCanvasElement, calidad: number, escala: number): string {
+  if (escala === 1) return canvas.toDataURL('image/jpeg', calidad)
+  const c = document.createElement('canvas')
+  c.width = Math.round(canvas.width * escala)
+  c.height = Math.round(canvas.height * escala)
+  const ctx = c.getContext('2d')!
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(canvas, 0, 0, c.width, c.height)
+  return c.toDataURL('image/jpeg', calidad)
+}
+
 async function buildPDF(filename: string, elementId = 'propuesta-print') {
   const { toCanvas } = await import('html-to-image')
   const { jsPDF } = await import('jspdf')
@@ -50,14 +65,15 @@ async function buildPDF(filename: string, elementId = 'propuesta-print') {
     const A4_W_MM = 210
     const imgH_MM = (H / W) * A4_W_MM
 
-    const pdf = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: [A4_W_MM, imgH_MM],
-    })
-
-    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, A4_W_MM, imgH_MM)
-    return { pdf, filename }
+    // JPEG y no PNG: el PNG a 2x de una propuesta larga pasaba de 4.5 MB y Vercel lo rechazaba (413).
+    // Si aun así queda grande, baja calidad y luego resolución hasta caber.
+    let pdf: InstanceType<typeof jsPDF> | null = null
+    for (const [calidad, escala] of PASOS_PDF) {
+      pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [A4_W_MM, imgH_MM], compress: true })
+      pdf.addImage(jpeg(canvas, calidad, escala), 'JPEG', 0, 0, A4_W_MM, imgH_MM)
+      if (pdf.output('arraybuffer').byteLength <= MAX_PDF_BYTES) break
+    }
+    return { pdf: pdf!, filename }
   } catch (err) {
     console.warn('[buildPDF] generation failed:', err)
     return null
@@ -70,12 +86,16 @@ async function buildPDF(filename: string, elementId = 'propuesta-print') {
 }
 
 function uploadPDF(pdf: import('jspdf').jsPDF, proyectoId: string) {
-  const base64 = pdf.output('datauristring')
-  const pdfBase64 = base64.split(',')[1]
-  return authedFetch('/api/upload-pdf', {
+  // El PDF va tal cual (binario), no en base64 dentro de JSON: eso lo inflaba un 33 %.
+  const cuerpo = pdf.output('arraybuffer')
+  if (cuerpo.byteLength > MAX_PDF_BYTES) {
+    console.warn('[uploadPDF] PDF demasiado grande para Mis Proyectos:', cuerpo.byteLength)
+    return Promise.resolve(null)
+  }
+  return authedFetch(`/api/upload-pdf?proyectoId=${encodeURIComponent(proyectoId)}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ proyectoId, pdfBase64 }),
+    headers: { 'Content-Type': 'application/pdf' },
+    body: cuerpo,
   })
     .then(res => res.json())
     .then(data => {

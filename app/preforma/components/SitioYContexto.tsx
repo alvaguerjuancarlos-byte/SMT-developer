@@ -145,17 +145,13 @@ function ModalCargarPdf({ proyectoId, planoUrl, onSubido, onClose }: { proyectoI
     if (!proyectoId) return
     setSubiendo(true); setError('')
     try {
-      const pdfBase64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '')
-        reader.onerror = reject
-        reader.readAsDataURL(file)
+      // Vercel corta el cuerpo en 4.5 MB: se avisa antes de intentar.
+      if (file.size > 4 * 1024 * 1024) throw new Error('El PDF pesa más de 4 MB. Comprímelo o sube solo las hojas del plano.')
+      const res = await authedFetch(`/api/upload-plano?proyectoId=${encodeURIComponent(proyectoId)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/pdf' },
+        body: file,
       })
-      const res = await authedFetch('/api/upload-plano', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ proyectoId, pdfBase64 }),
-      })
-      const json = await res.json()
+      const json = await res.json().catch(() => ({ error: `Error ${res.status}` }))
       if (!res.ok || json.error) throw new Error(json.error || 'No se pudo subir el archivo')
       onSubido(json.planoUrl)
     } catch (e: any) {
