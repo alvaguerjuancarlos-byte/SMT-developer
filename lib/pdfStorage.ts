@@ -57,3 +57,21 @@ export async function leerPdf(req: Request): Promise<Buffer | null> {
   const buffer = Buffer.from(await req.arrayBuffer())
   return buffer.length > 0 && buffer.subarray(0, 5).toString('latin1') === '%PDF-' ? buffer : null
 }
+
+/** Tope por archivo del bucket (el máximo del plan de Supabase). */
+export const MAX_PLANO_MB = 50
+
+/**
+ * Enlace firmado para que el NAVEGADOR suba el archivo directo a Supabase (PUT), sin pasar por Vercel
+ * (que corta el cuerpo en 4.5 MB). Dura 2 horas y solo sirve para esa ruta.
+ */
+export async function enlaceDeSubida(ruta: string): Promise<string | null> {
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/upload/sign/${ruta}`, {
+    method: 'POST',
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'x-upsert': 'true' },
+    cache: 'no-store',
+  })
+  if (!res.ok) return null
+  const { url } = (await res.json()) as { url?: string }
+  return url ? `${SUPABASE_URL}/storage/v1${url}` : null
+}

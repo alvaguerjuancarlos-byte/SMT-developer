@@ -145,14 +145,20 @@ function ModalCargarPdf({ proyectoId, planoUrl, onSubido, onClose }: { proyectoI
     if (!proyectoId) return
     setSubiendo(true); setError('')
     try {
-      // Vercel corta el cuerpo en 4.5 MB: se avisa antes de intentar.
-      if (file.size > 4 * 1024 * 1024) throw new Error('El PDF pesa más de 4 MB. Comprímelo o sube solo las hojas del plano.')
-      const res = await authedFetch(`/api/upload-plano?proyectoId=${encodeURIComponent(proyectoId)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/pdf' },
-        body: file,
-      })
+      if (file.type && file.type !== 'application/pdf') throw new Error('El archivo debe ser un PDF.')
+      if (file.size > 50 * 1024 * 1024) throw new Error('El PDF pesa más de 50 MB. Comprímelo o sube solo las hojas del plano.')
+      // 1) el servidor revisa que el proyecto sea tuyo y da un enlace firmado; 2) el PDF va directo a
+      // Supabase con ese enlace (sin pasar por Vercel, que corta en 4.5 MB).
+      const res = await authedFetch(`/api/upload-plano?proyectoId=${encodeURIComponent(proyectoId)}`, { method: 'POST' })
       const json = await res.json().catch(() => ({ error: `Error ${res.status}` }))
-      if (!res.ok || json.error) throw new Error(json.error || 'No se pudo subir el archivo')
+      if (!res.ok || json.error || !json.uploadUrl) throw new Error(json.error || 'No se pudo preparar la subida')
+      const put = await fetch(json.uploadUrl, {
+        method: 'PUT', headers: { 'Content-Type': 'application/pdf', 'x-upsert': 'true' }, body: file,
+      })
+      if (!put.ok) {
+        const t = await put.text().catch(() => '')
+        throw new Error(/too large|exceeded/i.test(t) ? 'El PDF pesa más de lo permitido (50 MB).' : 'No se pudo subir el archivo')
+      }
       onSubido(json.planoUrl)
     } catch (e: any) {
       setError(e?.message || 'No se pudo subir el archivo')
