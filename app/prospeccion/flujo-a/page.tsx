@@ -416,14 +416,43 @@ function FluidoAContent() {
   const [form, setForm] = useState<FormData>(INITIAL)
   const set = (patch: Partial<FormData>) => setForm(f => ({ ...f, ...patch }))
   const [scoutOrigen, setScoutOrigen] = useState(false)
+  // Terreno enviado desde SMT Lands (otro dominio: llega en la URL, no en localStorage)
+  const [desdeLands, setDesdeLands] = useState<{ anuncio: string; portal: string; precision: string } | null>(null)
 
-  // Pre-cargar datos si venimos del Scout
+  // Pre-cargar datos si venimos del Scout o de SMT Lands
   useEffect(() => {
-    if (searchParams.get('origen') !== 'scout') return
-    const raw = localStorage.getItem('smt_scout_prefill')
-    if (!raw) return
+    const origen = searchParams.get('origen')
+    if (origen !== 'scout' && origen !== 'smtlands') return
+    let p: Record<string, any> | null = null
+    if (origen === 'smtlands') {
+      const g = (k: string) => (searchParams.get(k) ?? '').trim().slice(0, 300)
+      const num = (k: string) => { const n = Number(g(k)); return g(k) && Number.isFinite(n) ? n : undefined }
+      const txt = (k: string) => g(k) || undefined
+      const lat = num('lat'), lng = num('lng')
+      const tipo = g('tipo'), pres = g('presupuesto')
+      p = {
+        nombreProyecto: txt('nombre'),
+        lat: lat !== undefined && Math.abs(lat) <= 90 ? lat : undefined,
+        lng: lng !== undefined && Math.abs(lng) <= 180 ? lng : undefined,
+        colonia: txt('colonia'), ciudad: txt('ciudad'), estado: txt('estado'),
+        superficie: num('superficie') ? String(num('superficie')) : undefined,
+        frente: num('frente') ? String(num('frente')) : undefined,
+        precioSolicitado: num('precio') ? String(num('precio')) : undefined,
+      }
+      setForm(f => ({
+        ...f,
+        tiposDesarrollo: TIPOS_DESARROLLO.some(t => t.id === tipo) ? [tipo] : f.tiposDesarrollo,
+        presupuesto: RANGOS_PRESUPUESTO.some(r => r.id === pres) ? pres : f.presupuesto,
+      }))
+      const anuncio = g('anuncio')
+      setDesdeLands({ anuncio: /^https:\/\//.test(anuncio) ? anuncio : '', portal: g('portal'), precision: g('precision') })
+    } else {
+      const raw = localStorage.getItem('smt_scout_prefill')
+      if (!raw) return
+      try { p = JSON.parse(raw) } catch { return }
+    }
     try {
-      const p = JSON.parse(raw)
+      if (!p) return
       setForm(f => ({
         ...f,
         nombreProyecto: p.nombreProyecto ?? f.nombreProyecto,
@@ -444,7 +473,7 @@ function FluidoAContent() {
       setMColonia(p.colonia ?? '')
       setMCP(p.codigoPostal ?? '')
       setShowManual(true)
-      localStorage.removeItem('smt_scout_prefill')
+      if (origen === 'scout') localStorage.removeItem('smt_scout_prefill')
     } catch { /* ignore */ }
   }, [])
 
@@ -761,8 +790,16 @@ function FluidoAContent() {
                 <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#1c304b] border border-[#a68f52]">
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="shrink-0 mt-0.5"><path d="M7 1C4.24 1 2 3.24 2 6c0 3.75 5 8 5 8s5-4.25 5-8c0-2.76-2.24-5-5-5z" fill="#c9a227"/></svg>
                   <div>
-                    <p className="text-[12px] font-semibold text-[#ddc06a]">Ubicación cargada desde Scout</p>
-                    <p className="text-[11px] text-[#8b96ab] mt-0.5">Los campos en verde están pre-llenados. Confirma en el mapa para continuar.</p>
+                    {desdeLands ? (<>
+                      <p className="text-[12px] font-semibold text-[#ddc06a]">Terreno enviado desde SMT Lands</p>
+                      <p className="text-[11px] text-[#8b96ab] mt-0.5">
+                        El punto del mapa es aproximado ({desdeLands.precision === 'municipio' ? 'centro del municipio' : 'centro de la colonia'}): muévelo al predio exacto. Superficie, frente y precio vienen del anuncio; confírmalos con el vendedor.
+                        {desdeLands.anuncio && <> <a href={desdeLands.anuncio} target="_blank" rel="noopener noreferrer" className="text-[#ddc06a] underline underline-offset-2">Ver anuncio{desdeLands.portal ? ` en ${desdeLands.portal}` : ''} ↗</a></>}
+                      </p>
+                    </>) : (<>
+                      <p className="text-[12px] font-semibold text-[#ddc06a]">Ubicación cargada desde Scout</p>
+                      <p className="text-[11px] text-[#8b96ab] mt-0.5">Los campos en verde están pre-llenados. Confirma en el mapa para continuar.</p>
+                    </>)}
                   </div>
                 </div>
               )}
@@ -770,7 +807,7 @@ function FluidoAContent() {
               {/* 1 — Estado */}
               <div>
                 <p className="text-[11px] font-bold text-[#8b96ab] uppercase tracking-wider mb-1.5">
-                  Estado{scoutOrigen && mEstado && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● Scout</span>}
+                  Estado{scoutOrigen && mEstado && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Lands' : 'Scout'}</span>}
                 </p>
                 <input type="text" list="estados-list" value={mEstado}
                   onChange={e => { setMEstado(e.target.value); setMCiudad('') }} autoFocus={!scoutOrigen}
@@ -784,7 +821,7 @@ function FluidoAContent() {
               {mEstado.length > 2 && (
                 <div>
                   <p className="text-[11px] font-bold text-[#8b96ab] uppercase tracking-wider mb-1.5">
-                    Ciudad o municipio{scoutOrigen && mCiudad && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● Scout</span>}
+                    Ciudad o municipio{scoutOrigen && mCiudad && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Lands' : 'Scout'}</span>}
                   </p>
                   <input type="text" list="ciudades-estado-list" value={mCiudad}
                     onChange={e => setMCiudad(e.target.value)}
@@ -801,7 +838,7 @@ function FluidoAContent() {
               {mCiudad.length > 2 && (
                 <div>
                   <p className="text-[11px] font-bold text-[#8b96ab] uppercase tracking-wider mb-1.5">
-                    Colonia{scoutOrigen && mColonia && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● Scout</span>}
+                    Colonia{scoutOrigen && mColonia && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Lands' : 'Scout'}</span>}
                   </p>
                   <input type="text" list="colonia-hist" value={mColonia}
                     onChange={e => setMColonia(e.target.value)}
@@ -829,7 +866,7 @@ function FluidoAContent() {
               {mCiudad.length > 2 && (
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <p className="text-[11px] font-bold text-[#8b96ab] uppercase tracking-wider">Código postal <span className="font-normal normal-case tracking-normal">(opcional)</span>{scoutOrigen && mCP && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● Scout</span>}</p>
+                    <p className="text-[11px] font-bold text-[#8b96ab] uppercase tracking-wider">Código postal <span className="font-normal normal-case tracking-normal">(opcional)</span>{scoutOrigen && mCP && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Lands' : 'Scout'}</span>}</p>
                     {!mCpOmitido && mCP === '' && (
                       <button onClick={() => setMCpOmitido(true)}
                         className="text-[11px] text-[#8b96ab] hover:text-[#8b96ab] underline underline-offset-2">

@@ -78,6 +78,9 @@ export default function RegistroPage() {
       } catch { /* si falla, ir al dashboard igual */ }
     }
 
+    const volverA = localStorage.getItem('smt_volver_a')
+    localStorage.removeItem('smt_volver_a')
+    if (volverA && volverA.startsWith('/prospeccion/flujo-a?')) { router.push(volverA); return }
     router.push('/prospeccion')
   }
 
