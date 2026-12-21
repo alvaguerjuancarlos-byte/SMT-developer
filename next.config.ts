@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
   // paquete en smtbroker; next dev/build nunca se corrió aquí tras la extracción, solo tsc/vitest,
   // así que este repo tenía el mismo bug latente sin detectar).
   transpilePackages: ['@smt/shared-realestate'],
+  // Fase 6 de SMT Lands (21-dic-2026): «Quiero buscar un terreno» vive ahora en SMT Lands. Las búsquedas
+  // nuevas se mandan allá; /analisis/flujo-b y /propuesta/flujo-b se quedan para abrir proyectos B ya guardados.
+  async redirects() {
+    return [
+      { source: '/prospeccion/flujo-b', destination: 'https://smt-lands.vercel.app/prospeccion/flujo-b', permanent: false },
+      { source: '/prospeccion/flujo-b/buscando', destination: 'https://smt-lands.vercel.app/prospeccion/flujo-b', permanent: false },
+    ]
+  },
 };
 
 export default nextConfig;

@@ -11,8 +11,8 @@ import { supabase } from '@/lib/supabase'
 // Ya no existen "Camino A" y "Camino A · rápido" como opciones separadas — el cockpit nuevo
 // (bento-grid + Mastermind unificado en app/analisis/analizando/) volvió obsoleta la distinción:
 // antes "rápido" existía para saltarse pausas de un wizard paso a paso incómodo, y ese wizard ya
-// no existe. Ahora solo hay Camino A (el flujo completo, ya con el cockpit) y Camino B (Scout,
-// sin cambios). El modo `?modo=rapido` de flujo-a/page.tsx sigue existiendo en el código (recorta
+// no existe. Ahora solo hay Camino A (el flujo completo, ya con el cockpit). El Camino B (buscar
+// un terreno) se mudó a SMT Lands el 21-dic-2026: su tarjeta es un enlace a smt-lands.vercel.app. El modo `?modo=rapido` de flujo-a/page.tsx sigue existiendo en el código (recorta
 // preguntas del intake) pero ya no se expone aquí — decisión consciente, no descuido.
 const fraunces = Fraunces({ subsets: ['latin'], weight: ['500', '600'], style: ['normal', 'italic'], variable: '--font-fraunces' })
 const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-plex-mono' })
@@ -37,7 +37,7 @@ export default function FlowSelector() {
 
   const handleContinue = () => {
     if (!selected) return
-    router.push(selected === 'a' ? '/prospeccion/flujo-a' : '/prospeccion/flujo-b')
+    router.push('/prospeccion/flujo-a')
   }
 
   return (
@@ -117,8 +117,8 @@ export default function FlowSelector() {
               ¿Cómo quieres comenzar<br />el análisis?
             </h2>
             <p className="text-[15px] text-[#c7ccd6] leading-relaxed" style={{ textShadow: '0 1px 10px rgba(7,15,34,0.6)' }}>
-              Elige tu punto de partida. Puedes analizar un terreno que ya tienes<br />
-              o dejar que el Scout encuentre candidatos por ti.
+              Analiza el potencial de un terreno que ya tienes.<br />
+              Si todavía lo estás buscando, SMT Lands encuentra candidatos por ti.
             </p>
           </div>
 
@@ -164,26 +164,22 @@ export default function FlowSelector() {
               </p>
             </button>
 
-            {/* Camino B */}
-            <button
-              onClick={() => setSelected('b')}
+            {/* Camino B → SMT Lands (producto aparte desde el 21-dic-2026) */}
+            <a
+              href="https://smt-lands.vercel.app"
+              target="_blank" rel="noopener noreferrer"
               onMouseEnter={() => setHovering('b')}
               onMouseLeave={() => setHovering(null)}
-              className={`relative text-left rounded-2xl border-2 p-7 transition-all duration-200 bg-[#132a4d] ${
-                selected === 'b'
-                  ? 'border-[#5B8FD4] shadow-[0_0_0_1px_#5B8FD4]'
-                  : hovering === 'b'
-                  ? 'border-[#3f5a85]'
-                  : 'border-[#2a3f5c]'
+              className={`relative text-left rounded-2xl border-2 p-7 transition-all duration-200 bg-[#132a4d] block ${
+                hovering === 'b' ? 'border-[#3f5a85]' : 'border-[#2a3f5c]'
               }`}
             >
-              <div className={`absolute top-5 right-5 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-150 ${selected === 'b' ? 'bg-[#5B8FD4]' : 'border border-[#2a3f5c]'}`}>
-                {selected === 'b' && (
-                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                    <polyline points="2,5 4,7 8,3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                )}
-              </div>
+              <span
+                className="absolute -top-3 left-7 bg-[#5B8FD4] text-[#f4f0e6] text-[10px] font-semibold tracking-wide px-3 py-1 rounded-full whitespace-nowrap"
+                style={{ fontFamily: 'var(--font-plex-mono)' }}
+              >
+                Ahora en SMT Lands
+              </span>
               <div className="w-12 h-12 rounded-xl bg-[#5B8FD4]/15 flex items-center justify-center mb-5 mt-2">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                   <circle cx="11" cy="11" r="7" stroke="#8FB6E8" strokeWidth="1.5"/>
@@ -193,9 +189,10 @@ export default function FlowSelector() {
               </div>
               <h3 className="text-[18px] font-semibold text-[#f4f0e6] mb-2">Quiero buscar un terreno</h3>
               <p className="text-[13.5px] text-[#8b96ab] leading-relaxed">
-                Tengo una intención de desarrollo y quiero que el Scout busque candidatos en una zona.
+                SMT Lands busca terrenos en venta reales en tu zona, los compara y te manda aquí el que elijas para analizarlo.
               </p>
-            </button>
+              <p className="text-[13px] font-semibold text-[#8FB6E8] mt-4" style={{ fontFamily: 'var(--font-plex-mono)' }}>Ir a SMT Lands ↗</p>
+            </a>
           </div>
 
           <button
@@ -212,9 +209,8 @@ export default function FlowSelector() {
             onMouseEnter={e => { if (selected) e.currentTarget.style.backgroundColor = '#ddc06a' }}
             onMouseLeave={e => { if (selected) e.currentTarget.style.backgroundColor = '#c9a227' }}
           >
-            {!selected && 'Selecciona una opción para continuar'}
+            {!selected && 'Selecciona «Ya tengo un terreno» para continuar'}
             {selected === 'a' && 'Continuar → Captura del terreno'}
-            {selected === 'b' && 'Continuar → Definir intención de búsqueda'}
           </button>
 
           <p className="text-center text-[12px] text-[#5f6a80] mt-4">
