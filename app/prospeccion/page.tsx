@@ -175,23 +175,23 @@ export default function FlowSelector() {
               }`}
             >
               <span
-                className="absolute -top-3 left-7 bg-[#5B8FD4] text-[#f4f0e6] text-[10px] font-semibold tracking-wide px-3 py-1 rounded-full whitespace-nowrap"
+                className="absolute -top-3 left-7 bg-[#B4532E] text-[#ffffff] text-[10px] font-semibold tracking-wide px-3 py-1 rounded-full whitespace-nowrap"
                 style={{ fontFamily: 'var(--font-plex-mono)' }}
               >
-                Ahora en SMT Terra
+                Ahora en SMT <span className="text-[#FBD3BF]">Terra</span>
               </span>
-              <div className="w-12 h-12 rounded-xl bg-[#5B8FD4]/15 flex items-center justify-center mb-5 mt-2">
+              <div className="w-12 h-12 rounded-xl bg-[#B4532E]/20 flex items-center justify-center mb-5 mt-2">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <circle cx="11" cy="11" r="7" stroke="#8FB6E8" strokeWidth="1.5"/>
-                  <path d="M16.5 16.5L21 21" stroke="#8FB6E8" strokeWidth="1.5" strokeLinecap="round"/>
-                  <path d="M8 11H14M11 8V14" stroke="#8FB6E8" strokeWidth="1.5" strokeLinecap="round"/>
+                  <circle cx="11" cy="11" r="7" stroke="#E08A62" strokeWidth="1.5"/>
+                  <path d="M16.5 16.5L21 21" stroke="#E08A62" strokeWidth="1.5" strokeLinecap="round"/>
+                  <path d="M8 11H14M11 8V14" stroke="#E08A62" strokeWidth="1.5" strokeLinecap="round"/>
                 </svg>
               </div>
               <h3 className="text-[18px] font-semibold text-[#f4f0e6] mb-2">Quiero buscar un terreno</h3>
               <p className="text-[13.5px] text-[#8b96ab] leading-relaxed">
                 SMT Terra busca terrenos en venta reales en tu zona, los compara y te manda aquí el que elijas para analizarlo.
               </p>
-              <p className="text-[13px] font-semibold text-[#8FB6E8] mt-4" style={{ fontFamily: 'var(--font-plex-mono)' }}>Ir a SMT Terra ↗</p>
+              <p className="text-[13px] font-semibold text-[#E08A62] mt-4" style={{ fontFamily: 'var(--font-plex-mono)' }}>Ir a SMT Terra ↗</p>
             </a>
           </div>
 
