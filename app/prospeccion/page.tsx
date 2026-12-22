@@ -12,7 +12,7 @@ import { supabase } from '@/lib/supabase'
 // (bento-grid + Mastermind unificado en app/analisis/analizando/) volvió obsoleta la distinción:
 // antes "rápido" existía para saltarse pausas de un wizard paso a paso incómodo, y ese wizard ya
 // no existe. Ahora solo hay Camino A (el flujo completo, ya con el cockpit). El Camino B (buscar
-// un terreno) se mudó a SMT Lands el 21-dic-2026: su tarjeta es un enlace a smt-lands.vercel.app. El modo `?modo=rapido` de flujo-a/page.tsx sigue existiendo en el código (recorta
+// un terreno) se mudó a SMT Terra el 21-dic-2026: su tarjeta es un enlace a smt-lands.vercel.app. El modo `?modo=rapido` de flujo-a/page.tsx sigue existiendo en el código (recorta
 // preguntas del intake) pero ya no se expone aquí — decisión consciente, no descuido.
 const fraunces = Fraunces({ subsets: ['latin'], weight: ['500', '600'], style: ['normal', 'italic'], variable: '--font-fraunces' })
 const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-plex-mono' })
@@ -118,7 +118,7 @@ export default function FlowSelector() {
             </h2>
             <p className="text-[15px] text-[#c7ccd6] leading-relaxed" style={{ textShadow: '0 1px 10px rgba(7,15,34,0.6)' }}>
               Analiza el potencial de un terreno que ya tienes.<br />
-              Si todavía lo estás buscando, SMT Lands encuentra candidatos por ti.
+              Si todavía lo estás buscando, SMT Terra encuentra candidatos por ti.
             </p>
           </div>
 
@@ -164,7 +164,7 @@ export default function FlowSelector() {
               </p>
             </button>
 
-            {/* Camino B → SMT Lands (producto aparte desde el 21-dic-2026) */}
+            {/* Camino B → SMT Terra (producto aparte desde el 21-dic-2026) */}
             <a
               href="https://smt-lands.vercel.app"
               target="_blank" rel="noopener noreferrer"
@@ -178,7 +178,7 @@ export default function FlowSelector() {
                 className="absolute -top-3 left-7 bg-[#5B8FD4] text-[#f4f0e6] text-[10px] font-semibold tracking-wide px-3 py-1 rounded-full whitespace-nowrap"
                 style={{ fontFamily: 'var(--font-plex-mono)' }}
               >
-                Ahora en SMT Lands
+                Ahora en SMT Terra
               </span>
               <div className="w-12 h-12 rounded-xl bg-[#5B8FD4]/15 flex items-center justify-center mb-5 mt-2">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -189,9 +189,9 @@ export default function FlowSelector() {
               </div>
               <h3 className="text-[18px] font-semibold text-[#f4f0e6] mb-2">Quiero buscar un terreno</h3>
               <p className="text-[13.5px] text-[#8b96ab] leading-relaxed">
-                SMT Lands busca terrenos en venta reales en tu zona, los compara y te manda aquí el que elijas para analizarlo.
+                SMT Terra busca terrenos en venta reales en tu zona, los compara y te manda aquí el que elijas para analizarlo.
               </p>
-              <p className="text-[13px] font-semibold text-[#8FB6E8] mt-4" style={{ fontFamily: 'var(--font-plex-mono)' }}>Ir a SMT Lands ↗</p>
+              <p className="text-[13px] font-semibold text-[#8FB6E8] mt-4" style={{ fontFamily: 'var(--font-plex-mono)' }}>Ir a SMT Terra ↗</p>
             </a>
           </div>
 

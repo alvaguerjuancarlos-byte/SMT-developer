@@ -416,10 +416,10 @@ function FluidoAContent() {
   const [form, setForm] = useState<FormData>(INITIAL)
   const set = (patch: Partial<FormData>) => setForm(f => ({ ...f, ...patch }))
   const [scoutOrigen, setScoutOrigen] = useState(false)
-  // Terreno enviado desde SMT Lands (otro dominio: llega en la URL, no en localStorage)
+  // Terreno enviado desde SMT Terra (otro dominio: llega en la URL, no en localStorage)
   const [desdeLands, setDesdeLands] = useState<{ anuncio: string; portal: string; precision: string } | null>(null)
 
-  // Pre-cargar datos si venimos del Scout o de SMT Lands
+  // Pre-cargar datos si venimos del Scout o de SMT Terra
   useEffect(() => {
     const origen = searchParams.get('origen')
     if (origen !== 'scout' && origen !== 'smtlands') return
@@ -791,7 +791,7 @@ function FluidoAContent() {
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="shrink-0 mt-0.5"><path d="M7 1C4.24 1 2 3.24 2 6c0 3.75 5 8 5 8s5-4.25 5-8c0-2.76-2.24-5-5-5z" fill="#c9a227"/></svg>
                   <div>
                     {desdeLands ? (<>
-                      <p className="text-[12px] font-semibold text-[#ddc06a]">Terreno enviado desde SMT Lands</p>
+                      <p className="text-[12px] font-semibold text-[#ddc06a]">Terreno enviado desde SMT Terra</p>
                       <p className="text-[11px] text-[#8b96ab] mt-0.5">
                         El punto del mapa es aproximado ({desdeLands.precision === 'municipio' ? 'centro del municipio' : 'centro de la colonia'}): muévelo al predio exacto. Superficie, frente y precio vienen del anuncio; confírmalos con el vendedor.
                         {desdeLands.anuncio && <> <a href={desdeLands.anuncio} target="_blank" rel="noopener noreferrer" className="text-[#ddc06a] underline underline-offset-2">Ver anuncio{desdeLands.portal ? ` en ${desdeLands.portal}` : ''} ↗</a></>}
@@ -807,7 +807,7 @@ function FluidoAContent() {
               {/* 1 — Estado */}
               <div>
                 <p className="text-[11px] font-bold text-[#8b96ab] uppercase tracking-wider mb-1.5">
-                  Estado{scoutOrigen && mEstado && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Lands' : 'Scout'}</span>}
+                  Estado{scoutOrigen && mEstado && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Terra' : 'Scout'}</span>}
                 </p>
                 <input type="text" list="estados-list" value={mEstado}
                   onChange={e => { setMEstado(e.target.value); setMCiudad('') }} autoFocus={!scoutOrigen}
@@ -821,7 +821,7 @@ function FluidoAContent() {
               {mEstado.length > 2 && (
                 <div>
                   <p className="text-[11px] font-bold text-[#8b96ab] uppercase tracking-wider mb-1.5">
-                    Ciudad o municipio{scoutOrigen && mCiudad && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Lands' : 'Scout'}</span>}
+                    Ciudad o municipio{scoutOrigen && mCiudad && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Terra' : 'Scout'}</span>}
                   </p>
                   <input type="text" list="ciudades-estado-list" value={mCiudad}
                     onChange={e => setMCiudad(e.target.value)}
@@ -838,7 +838,7 @@ function FluidoAContent() {
               {mCiudad.length > 2 && (
                 <div>
                   <p className="text-[11px] font-bold text-[#8b96ab] uppercase tracking-wider mb-1.5">
-                    Colonia{scoutOrigen && mColonia && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Lands' : 'Scout'}</span>}
+                    Colonia{scoutOrigen && mColonia && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Terra' : 'Scout'}</span>}
                   </p>
                   <input type="text" list="colonia-hist" value={mColonia}
                     onChange={e => setMColonia(e.target.value)}
@@ -866,7 +866,7 @@ function FluidoAContent() {
               {mCiudad.length > 2 && (
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <p className="text-[11px] font-bold text-[#8b96ab] uppercase tracking-wider">Código postal <span className="font-normal normal-case tracking-normal">(opcional)</span>{scoutOrigen && mCP && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Lands' : 'Scout'}</span>}</p>
+                    <p className="text-[11px] font-bold text-[#8b96ab] uppercase tracking-wider">Código postal <span className="font-normal normal-case tracking-normal">(opcional)</span>{scoutOrigen && mCP && <span className="ml-1.5 text-[#c9a227] normal-case font-normal tracking-normal text-[10px]">● {desdeLands ? 'SMT Terra' : 'Scout'}</span>}</p>
                     {!mCpOmitido && mCP === '' && (
                       <button onClick={() => setMCpOmitido(true)}
                         className="text-[11px] text-[#8b96ab] hover:text-[#8b96ab] underline underline-offset-2">

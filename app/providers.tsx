@@ -104,7 +104,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (session === undefined) return // todavía cargando la sesión inicial
     const isPublic = PUBLIC_ROUTES.includes(pathname)
     if (!session && !isPublic) {
-      // Un terreno enviado desde SMT Lands llega en la URL: se guarda para volver a él al entrar.
+      // Un terreno enviado desde SMT Terra llega en la URL: se guarda para volver a él al entrar.
       if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('origen') === 'smtlands') {
         localStorage.setItem('smt_volver_a', pathname + window.location.search)
       }
